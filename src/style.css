@@ -231,7 +231,7 @@ input::placeholder { color: var(--quiet); opacity: 1; font-size: 14px; }
 .cycle-copy .link-button { color: #762631; }
 .cycle-copy .link-button span { display: inline-block; color: inherit; }
 .cycle-copy .link-button:hover span { transform: translate(2px, -2px); }
-.cycle .link-button:focus-visible { outline-color: #762631; }
+.cycle :focus-visible { outline-color: #762631; }
 .cycle-art {
   display: block;
   grid-column: 7 / -1;
