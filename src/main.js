@@ -75,6 +75,7 @@ byMode.forEach((button) => button.addEventListener('click', () => setMode(button
 
 function urlWithRoom(code) {
   const url = new URL(location.href);
+  url.hash = '';
   if (code) url.searchParams.set('oda', code);
   else url.searchParams.delete('oda');
   return url.href;
@@ -227,8 +228,16 @@ function display(snapshot) {
   state = snapshot;
   clockOffset = Date.parse(room.now) - Date.now();
   $('home').hidden = true;
+  $('akis').hidden = true;
   $('room').hidden = false;
   $('room').dataset.phase = room.phase;
+  if (previous?.phase !== room.phase) {
+    $('phase-track').hidden = room.phase === 'lobby' || room.phase === 'finished';
+    for (const step of $('phase-track').children) {
+      if (step.dataset.step === room.phase) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    }
+  }
   $('room-label').textContent = `ODA ${room.code}${room.round ? ` · TUR ${room.round}` : ''}`;
   $('phase-title').textContent = room.phase === 'finished' ? outcomes[room.winner] : headings[room.phase];
   $('phase-detail').textContent = room.phase === 'finished' ? 'Oyun sona erdi. Herkesin rolü artık açık.' : details[room.phase];
@@ -289,6 +298,7 @@ function goHome() {
   unsubscribe = undefined;
   $('room').hidden = true;
   $('home').hidden = false;
+  $('akis').hidden = false;
   $('room-status').textContent = '';
   $('message').value = '';
   $('feed').replaceChildren();

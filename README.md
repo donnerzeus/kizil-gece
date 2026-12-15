@@ -36,3 +36,5 @@ npm run dev
 Tarayıcı yalnızca kendisine sunulan oda görünümünü alır. İlk kaynak Postgres'tir. İşlemler üye kimliğini, aşamayı ve hedefi veritabanında doğrular ve oda satırını kilit altında günceller. Realtime aboneliği oda üyelerine güncelleme sinyali yollar. Rol, oy ve sohbet verileri için her oyuncuya ayrı görünüm hesaplanır.
 
 Kapak görseli OpenAI'nin yerleşik görsel üretim aracıyla, “Moonlit remote medieval Anatolian mountain village […] enormous dark crimson blood moon […] tactile painterly high-end game key art” istemiyle oyuna özel üretildi. Dosya `public/images/kasaba.webp` konumunda.
+
+Oyun akışındaki meclis görseli OpenAI’nin yerleşik görsel üretim aracıyla, “Interior of a medieval Anatolian mountain village council hall at first light […] five villagers […] sit around it in discussion” istemiyle üretildi. Dosya `public/images/meclis.webp` konumunda.
