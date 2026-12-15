@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#100f13">
+    <meta name="description" content="Kızıl Gece, 4–12 oyunculuk çevrimiçi Vampir Köylü oyunu. Arkadaşlarını çağır, rolünü sakla ve kasabanın kaderini belirle.">
+    <title>Kızıl Gece · Vampir Köylü</title>
+    <link rel="icon" type="image/svg+xml" href="./sigil.svg">
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Ana içeriğe geç</a>
+    <header class="top"><div class="wrap top-inner">
+      <a class="brand" href="./"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#crest"/></svg><span>Kızıl <em>Gece</em></span></a>
+      <nav aria-label="Oyun bilgileri"><button type="button" data-guide="rules">Nasıl oynanır?</button><button type="button" data-guide="roles">Roller</button></nav>
+    </div></header>
+    <main id="main" class="wrap">
+      <section id="home">
+        <div class="entry">
+          <div class="hero">
+            <img src="./images/kasaba.webp" alt="" fetchpriority="high" width="1536" height="1024">
+            <div class="hero-text">
+              <p class="eyebrow"><span class="spark">✦</span> ÇEVRİMİÇİ VAMPİR KÖYLÜ</p>
+              <h1>Kızıl <em>Gece</em></h1>
+              <p class="hero-line">Kasabada herkesin bir sırrı var.</p>
+              <p class="hero-detail">Gündüz komşun, gece avcın olabilir. Arkadaşlarını topla, rolünü sakla ve şafağı görmeye çalış.</p>
+              <div class="hero-meta"><span>4–12 oyuncu</span><span class="dot"></span><span>Özel odalar</span></div>
+            </div>
+          </div>
+          <section class="gate" aria-labelledby="gate-title">
+            <div class="gate-sigil"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#crest"/></svg></div>
+            <h2 id="gate-title">Kasabaya gel</h2>
+            <p>Arkadaşlarınla aynı odada buluş.</p>
+            <div class="mode" role="group" aria-label="Oda işlemi">
+              <button type="button" data-mode="create" aria-pressed="true">Oda kur</button>
+              <button type="button" data-mode="join" aria-pressed="false">Odaya katıl</button>
+            </div>
+            <form id="entry-form">
+              <label for="nickname">Takma ad</label>
+              <input id="nickname" name="nickname" required minlength="2" maxlength="20" autocomplete="nickname" placeholder="Kasabada sana ne diyelim?">
+              <div id="code-field" hidden><label for="join-code">Oda kodu</label><input id="join-code" name="code" maxlength="6" pattern="[A-HJ-NP-Za-hj-np-z2-9]{6}" autocomplete="off" autocapitalize="characters" placeholder="Örn. K7M4KP"></div>
+              <button id="entry-submit" class="primary" type="submit">Oda kur <span aria-hidden="true">→</span></button>
+              <p id="entry-status" class="form-status" role="status"></p>
+            </form>
+            <div class="gate-foot"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lock"/></svg> Üyelik gerektirmez</div>
+          </section>
+        </div>
+        <section class="cycle" aria-labelledby="cycle-title">
+          <div class="cycle-heading"><div><p class="eyebrow">OYUN AKIŞI</p><h2 id="cycle-title">Gece nasıl geçer?</h2></div><button type="button" class="link-button" data-guide="rules">Kuralları oku <span aria-hidden="true">↗</span></button></div>
+          <div class="steps">
+            <article><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#moon"/></svg></span><div><h3>Gece düşer</h3><p>Vampirler hedef seçer. Kâhin ve Bekçi gizlice harekete geçer.</p></div></article>
+            <article><span class="step-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sun"/></svg></span><div><h3>Meydan toplanır</h3><p>Şafakla birlikte herkes konuşur. Hikâyeleri ve çelişkileri dinle.</p></div></article>
+            <article><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#vote"/></svg></span><div><h3>Kasaba karar verir</h3><p>Şüphelendiğin kişiye oy ver. En çok oyu tek başına alan elenir.</p></div></article>
+          </div>
+        </section>
+      </section>
+
+      <section id="room" hidden aria-label="Oyun odası">
+        <div class="room-banner">
+          <div><p class="eyebrow"><span class="spark">✦</span> <span id="room-label">ODA</span></p><h1 id="phase-title" tabindex="-1"></h1><p id="phase-detail"></p></div>
+          <div class="room-meta"><div id="timer" class="timer" hidden><span>KALAN SÜRE</span><strong id="clock">00:00</strong></div><div class="room-controls"><button id="invite" class="secondary" type="button">Daveti kopyala</button><button id="leave" class="link-button" type="button">Odadan çık</button></div></div>
+        </div>
+        <div id="room-status" class="room-status" role="status"></div>
+        <div class="arena">
+          <section class="panel roster" aria-labelledby="people-title">
+            <div class="panel-title"><h2 id="people-title">Oyuncular</h2><span id="seat-count" class="badge"></span></div>
+            <ul id="players" class="players"></ul>
+          </section>
+          <section class="panel square" aria-labelledby="square-title">
+            <div class="panel-title"><h2 id="square-title">Kasaba meydanı</h2><span id="live" class="live">Bağlanıyor…</span></div>
+            <div id="feed-tabs" class="feed-tabs" role="group" aria-label="Sohbet görünümü"></div>
+            <ul id="feed" class="feed" aria-label="Oda akışı" aria-live="polite" aria-relevant="additions"></ul>
+            <form id="chat" class="chat"><input id="message" required maxlength="320" autocomplete="off" aria-label="Sohbet mesajı" placeholder="Mesaj yaz…"><button class="primary" type="submit" aria-label="Gönder">↑</button></form>
+            <p id="chat-closed" class="chat-closed" hidden></p>
+          </section>
+          <section class="panel role-panel" aria-labelledby="role-title">
+            <div class="panel-title"><h2 id="role-title">Oyun</h2></div>
+            <div id="role-content"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap"><span>Kızıl Gece</span><span>Arkadaşlarla oynanan bir Vampir Köylü oyunu.</span></footer>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <div class="dialog-head"><h2 id="guide-title"></h2><form method="dialog"><button class="close" aria-label="Kapat">×</button></form></div>
+      <div id="guide-content"></div>
+    </dialog>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="crest" viewBox="0 0 36 36"><path d="M18 2 34 18 18 34 2 18 18 2Z" fill="none" stroke="currentColor"/><path d="M23.3 10.1a9 9 0 1 0 2.6 13.4 8.4 8.4 0 0 1-2.6-13.4Z" fill="currentColor"/><path d="M25 10v7m-3.5-3.5h7" stroke="currentColor"/></symbol>
+      <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></symbol>
+      <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+      <symbol id="vote" viewBox="0 0 24 24"><path d="m8 11 3 3 5-6M5 4h14v16H5z"/></symbol>
+      <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></symbol>
+    </svg>
+  </body>
+</html>
