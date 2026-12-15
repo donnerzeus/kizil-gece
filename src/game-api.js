@@ -23,7 +23,11 @@ export async function play(action, code = '', value = '', stage = null) {
     action, room_code: code, value, expected_stage: stage,
   }).abortSignal(AbortSignal.timeout(10000));
   if (error) {
-    if (error.code === 'P0001') throw new Error(error.message);
+    if (error.code === 'P0001') {
+      const businessError = new Error(error.message);
+      businessError.business = true;
+      throw businessError;
+    }
     throw new Error('Oyun sunucusuna ulaşılamadı. Bağlantını kontrol edip tekrar dene.');
   }
   return data;

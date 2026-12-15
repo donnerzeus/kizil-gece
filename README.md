@@ -4,13 +4,13 @@ Aynı ortamda arkadaşlarla telefon üzerinden oynanan, Türkçe bir **Vampir K�
 
 ## Oyun
 
-- Oda kurucusu gündüz süresini seçer. Herkes hazır olduğunda roller gizlice dağıtılır.
-- Oyuncu sayısına göre 1–3 vampir vardır. Her oyunda bir Kâhin, 5 ve üzeri oyuncuda bir Bekçi bulunur. Kalan oyuncular Köylüdür.
-- Gece yaşayan herkes gizli kartını açıp bir oyuncu seçer. Köylünün seçimi gece sonucunu etkilemez. Vampirler hedef belirler, Kâhin birinin tarafını öğrenir, Bekçi birini korur.
-- Gündüz yaşayanlar yüz yüze tartışır. Gizli oylamada en çok oyu tek başına alan elenir. Eşitlikte kimse elenmez.
-- Son vampir elenirse Köy kazanır. Yaşayan vampir sayısı diğer yaşayanların sayısına ulaşırsa Vampirler kazanır. Zafer koşulu 12 turda oluşmazsa oyun berabere biter.
-- Elenenler oyunu telefonlarından izleyebilir. Oyun sonunda roller açılır ve oda kurucusu yeni tur başlatabilir.
-- Sayfa yenilendiğinde tarayıcıdaki misafir oturumu ile aynı odaya dönülür. Oyun sürerken ayrılan oyuncu, aynı tarayıcıdan davet koduyla yeniden katılabilir.
+- Oda kurucusu gündüz süresini, hazır rol setini (`Klasik`, `Dengeli`, `Kaos`) veya özel rolleri, vampir sayısını, elenen rolünün açıklanmasını ve erken oylamayı lobide seçer.
+- Oyuncu sayısı arttıkça yeni roller açılır: Vampir, Kâhin, Bekçi (5+), Avcı (6+), İzci (7+), Soytarı (7+), Hilekâr Vampir (8+), Şifacı (9+) ve Köylü.
+- Gece yaşayan herkes gizli kartını açıp bir oyuncu seçer. Köylü ve Soytarının seçimi gece sonucunu etkilemez; böylece vampirlerin ekran hareketiyle belli olması önlenir.
+- Gündüz yaşayanlar yüz yüze tartışır. Tartışma erken biterse çoğunluk veya kurucu oylamaya geçebilir. Gizli oylamada en çok oyu tek başına alan elenir; eşitlikte kimse elenmez.
+- Son vampir elenirse Köy kazanır. Yaşayan vampir sayısı diğer yaşayanların sayısına ulaşırsa Vampirler kazanır. Soytarı gündüz oylamasıyla elenirse tek başına kazanır. Zafer koşulu 12 turda oluşmazsa oyun berabere biter.
+- Maç sonunda tüm roller ve tur tur maç özeti açılır. Kurucu QR kodla davet paylaşabilir, faz geçişleri için opsiyonel ses/titreşim açabilir ve lobide bağlantısı kopan oyuncuları çıkarabilir.
+- Boşalan odalar 15 dakika boyunca geri dönüş için açık kalır; 30 dakika boyunca tamamen hareketsiz kalan odalar otomatik kapanır.
 
 ## Yerel geliştirme
 

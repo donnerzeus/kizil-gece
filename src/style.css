@@ -181,11 +181,16 @@ input::placeholder { color: #bca39f; opacity: 1; font-size: 14px; }
 #entry-submit span { font-size: 20px; line-height: 1; }
 .status { color: var(--rose); font-size: 13px; line-height: 1.4; }
 .status:not(:empty) { padding-block: 8px 0; }
-.home-guide { justify-self: center; margin-top: 6px; }
+.home-links { display: flex; justify-content: center; gap: 16px; margin-top: 6px; }
+.home-guide { justify-self: center; }
 .home-guide span { color: var(--rose); margin-inline-start: 3px; }
 
 .room { display: grid; gap: 11px; }
-.room-top, .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.room-top, .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.room-tools { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tool-button { width: 42px; height: 42px; }
+.tool-button[aria-pressed="true"] { border-color: var(--rose); background: #46232e; color: var(--rose); }
+#phase-title:focus { outline: none; }
 .room-code {
   display: inline-flex;
   align-items: center;
@@ -333,7 +338,246 @@ input::placeholder { color: #bca39f; opacity: 1; font-size: 14px; }
   background: #291c24;
 }
 .players li[data-self="true"] { border-color: #a16b71; }
+.players li[data-online="false"] { opacity: .66; }
 .players li[data-alive="false"] .avatar { background: #2b2429; color: var(--muted); }
+.player-copy { min-width: 0; flex: 1; }
+.kick-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid #6b4852;
+  background: #22151b;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+}
+.kick-button:hover { color: var(--rose); border-color: var(--rose); }
+.full-width { width: 100%; text-align: center; }
+
+/* Lobby role lineup & settings */
+.lineup-box {
+  display: grid;
+  gap: 7px;
+  padding: 9px 10px;
+  background: #1b1218;
+  border: 1px solid #593f47;
+  border-radius: 10px;
+}
+.lineup-title { font-size: 12px; font-weight: 700; color: var(--ember); }
+.lineup-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.lineup-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #2f1f27;
+  border: 1px solid #654751;
+  color: var(--ink);
+}
+.lineup-pill[data-team="vampire"] { background: #441c27; border-color: #9e4756; color: var(--rose); }
+.lineup-pill[data-team="neutral"] { background: #382b1d; border-color: #8f6e44; color: var(--gold); }
+.lineup-meta { font-size: 11px; color: var(--muted); }
+
+.lobby-config { display: grid; gap: 8px; }
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  background: #1b1117;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.preset-btn {
+  min-height: 40px;
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.preset-btn[aria-pressed="true"] { color: var(--ink); background: #4a2632; border-color: #8d5863; }
+
+.custom-config {
+  border: 1px solid #593e46;
+  border-radius: 10px;
+  background: #1c1318;
+  padding: 0 10px;
+}
+.custom-config summary {
+  cursor: pointer;
+  padding-block: 11px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.custom-config-body { display: grid; gap: 10px; padding-bottom: 11px; }
+.config-sub { font-size: 12px; color: var(--muted); }
+.role-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.role-chip {
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #5e444c;
+  background: #24181f;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.role-chip[aria-pressed="true"] {
+  background: #512936;
+  border-color: var(--rose);
+  color: var(--ink);
+}
+.role-chip[data-unlocked="false"][aria-pressed="true"] {
+  border-style: dashed;
+  opacity: .8;
+}
+.rule-toggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.rule-toggle {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid #654751;
+  background: #271a21;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.rule-toggle[aria-pressed="true"] {
+  background: #3d242e;
+  border-color: #a66c75;
+  color: var(--ink);
+}
+.healer-mode { margin-bottom: 0; }
+
+/* End-of-match recap */
+.recap-panel {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: #22171d;
+  border: 1px solid #7d5b49;
+  border-radius: var(--radius);
+}
+.recap-panel h2 { font: 700 26px/1 var(--display); color: var(--gold); }
+.recap-list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* 3-tab guide */
+.guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  background: #1a1116;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+.guide-tabs button {
+  min-height: 40px;
+  padding: 5px 4px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.guide-tabs button[aria-selected="true"] {
+  background: #472530;
+  border-color: #84535e;
+  color: var(--ink);
+}
+.guide-group {
+  font: 700 22px/1 var(--display);
+  color: var(--ember);
+  margin: 14px 0 6px;
+}
+.guide-group:first-child { margin-top: 2px; }
+.guide-card {
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid #593e47;
+  background: #1d1319;
+  margin-bottom: 8px;
+}
+.guide-card h3 { font-size: 14px; color: var(--ink); margin-bottom: 4px; }
+.guide-card p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.role-guide-card[data-team="vampire"] { border-color: #813d4a; }
+.role-guide-card[data-team="neutral"] { border-color: #7d623d; }
+.guide-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+.guide-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #2f1f27;
+  border: 1px solid #654751;
+  color: var(--muted);
+}
+.badge.active { background: #263b29; border-color: #5e8f65; color: var(--green); }
+.guide-tip { margin-top: 6px !important; color: var(--ember) !important; font-size: 12px !important; }
+.guide-callout {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border-inline-start: 3px solid var(--rose);
+  background: #2d1b23;
+  margin-top: 10px;
+}
+.guide-callout strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 4px; }
+.guide-callout p { font-size: 13px; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+.guide-intro { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.balance-grid { display: grid; gap: 6px; }
+.balance-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #1d1319;
+  border: 1px solid #533b43;
+  font-size: 12px;
+}
+.balance-count { font-weight: 700; color: var(--rose); }
+.balance-roles { color: var(--ink); line-height: 1.4; }
+
+/* QR dialog */
+.qr-dialog { text-align: center; }
+.qr-frame {
+  width: min(240px, 100%);
+  aspect-ratio: 1;
+  margin: 12px auto 8px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #fff;
+}
+.qr-frame svg { width: 100%; height: 100%; display: block; }
+.qr-code-text {
+  font: 700 24px/1 var(--display);
+  letter-spacing: .24em;
+  color: var(--rose);
+  margin-bottom: 12px;
+}
+.qr-actions { display: grid; gap: 8px; }
+.qr-actions .primary, .qr-actions .secondary { width: 100%; }
 .avatar { flex: 0 0 28px; height: 29px; display: grid; place-items: center; border-radius: 6px; background: #49303a; color: var(--rose); font: 700 20px/1 var(--display); }
 .player-name { display: block; color: var(--ink); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
 .player-tag { color: var(--muted); font-size: 11px; line-height: 1.22; display: block; }
@@ -381,6 +625,8 @@ dialog::backdrop { background: #110a11eb; }
 .role-art[data-role="seer"]::before { background-position: 100% 0; }
 .role-art[data-role="guard"]::before { background-position: 0 66%; }
 .role-art[data-role="vampire"]::before { background-position: 100% 66%; }
+.role-art[data-team="neutral"] { border-color: var(--gold); }
+.role-art[data-team="vampire"] { border-color: #b85360; }
 .role-art::after { background: linear-gradient(90deg, #1d1016e8, #1d101600 84%), linear-gradient(0deg, #1d1016d9, #1d101600 70%); }
 .role-name { font: 700 47px/.85 var(--display); letter-spacing: -.033em; color: var(--ink); }
 .role-description { color: var(--muted); font-size: 14px; line-height: 1.45; }

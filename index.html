@@ -22,7 +22,7 @@
       <div class="wrap top-inner">
         <a class="brand" href="./" aria-label="Kızıl Gece ana ekran"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#crest"/></svg><span>Kızıl Gece</span></a>
         <button id="leave" class="text-button" type="button" hidden>Odadan çık</button>
-        <button id="guide-open" class="icon-button" type="button" data-guide="rules" aria-label="Nasıl oynanır?"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg></button>
+        <button id="guide-open" class="icon-button" type="button" data-guide="rules" aria-label="Rehber ve roller"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#book"/></svg></button>
       </div>
     </header>
     <main id="main" class="wrap" tabindex="-1">
@@ -54,15 +54,26 @@
             <p id="entry-status" class="status" role="status"></p>
           </form>
         </div>
-        <button type="button" class="text-button home-guide" data-guide="roles">Rolleri gör <span aria-hidden="true">↗</span></button>
+        <div class="home-links">
+          <button type="button" class="text-button home-guide" data-guide="roles">Rolleri gör <span aria-hidden="true">↗</span></button>
+          <button type="button" class="text-button home-guide" data-guide="balance">Denge rehberi <span aria-hidden="true">↗</span></button>
+        </div>
       </section>
 
       <section id="room" class="room" hidden aria-label="Oyun odası">
         <div class="room-top">
-          <button id="invite" class="room-code" type="button" aria-label="Davet bağlantısını kopyala">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#copy"/></svg>
-            <span id="room-code"></span>
-          </button>
+          <div class="room-tools">
+            <button id="invite" class="room-code" type="button" aria-label="Davet bağlantısını kopyala">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#copy"/></svg>
+              <span id="room-code"></span>
+            </button>
+            <button id="qr-open" class="icon-button tool-button" type="button" aria-label="QR kodu göster">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#qr-icon"/></svg>
+            </button>
+            <button id="sound-toggle" class="icon-button tool-button" type="button" aria-pressed="false" aria-label="Faz sesleri kapalı">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sound-off"/></svg>
+            </button>
+          </div>
           <span id="live" class="live" role="status">Bağlanıyor…</span>
         </div>
         <div class="room-banner">
@@ -83,6 +94,10 @@
         <p id="room-status" class="status" role="status"></p>
         <div id="role-content" class="action-panel"></div>
         <p id="event-latest" class="event-latest" aria-live="polite" hidden></p>
+        <section id="recap-panel" class="recap-panel" hidden aria-labelledby="recap-title">
+          <h2 id="recap-title">Maç özeti</h2>
+          <ol id="recap-list" class="recap-list"></ol>
+        </section>
         <section class="roster" aria-labelledby="people-title">
           <div class="panel-title"><h2 id="people-title">Oyuncular</h2><span id="seat-count"></span></div>
           <ul id="players" class="players"></ul>
@@ -100,13 +115,34 @@
       <p id="private-status" class="status" role="status"></p>
       <form method="dialog" class="sheet-footer"><button class="secondary">Kartı kapat</button></form>
     </dialog>
-    <dialog id="guide" aria-labelledby="guide-title">
+
+    <dialog id="guide" class="guide-dialog" aria-labelledby="guide-title">
       <div class="dialog-head">
-        <h2 id="guide-title"></h2>
+        <h2 id="guide-title">Nasıl oynanır?</h2>
         <form method="dialog"><button class="icon-button close" aria-label="Kapat" autofocus>×</button></form>
+      </div>
+      <div class="guide-tabs" role="tablist" aria-label="Rehber bölümleri">
+        <button type="button" role="tab" data-guide-tab="rules" aria-selected="true">Nasıl oynanır</button>
+        <button type="button" role="tab" data-guide-tab="roles" aria-selected="false">Roller</button>
+        <button type="button" role="tab" data-guide-tab="balance" aria-selected="false">Denge</button>
       </div>
       <div id="guide-content"></div>
     </dialog>
+
+    <dialog id="qr-dialog" class="qr-dialog" aria-labelledby="qr-title">
+      <div class="dialog-head">
+        <h2 id="qr-title">QR ile katıl</h2>
+        <form method="dialog"><button class="icon-button close" aria-label="Kapat" autofocus>×</button></form>
+      </div>
+      <p class="panel-hint">Aynı odadaki arkadaşların kamerayı okutup doğrudan katılabilir.</p>
+      <div id="qr-frame" class="qr-frame" role="img" aria-label="Oda davet QR kodu"></div>
+      <p id="qr-code-text" class="qr-code-text"></p>
+      <div class="qr-actions">
+        <button id="qr-copy" type="button" class="primary">Bağlantıyı kopyala</button>
+        <form method="dialog"><button class="secondary">Kapat</button></form>
+      </div>
+    </dialog>
+
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
       <symbol id="crest" viewBox="0 0 36 36"><path d="M18 2 34 18 18 34 2 18 18 2Z" fill="none" stroke="currentColor"/><path d="M23.3 10.1a9 9 0 1 0 2.6 13.4 8.4 8.4 0 0 1-2.6-13.4Z" fill="currentColor"/><path d="M25 10v7m-3.5-3.5h7" stroke="currentColor"/></symbol>
       <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10Z"/></symbol>
@@ -115,7 +151,9 @@
       <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
       <symbol id="clock-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
       <symbol id="book" viewBox="0 0 24 24"><path d="M12 6a9 9 0 0 0-8-2v14a9 9 0 0 1 8 2 9 9 0 0 1 8-2V4a9 9 0 0 0-8 2zm0 0v14"/></symbol>
-      <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4m-4 4v2"/></symbol>
+      <symbol id="qr-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1"/></symbol>
+      <symbol id="sound-on" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+      <symbol id="sound-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m21 9-6 6M15 9l6 6"/></symbol>
     </svg>
   </body>
 </html>
