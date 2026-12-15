@@ -1,22 +1,15 @@
 import './style.css';
 import { configured, ensureSession, play, watchRoom } from './game-api.js';
-import { chatChannel, roles, targets, validCode } from './rules.js';
+import { roles, targets, validCode } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
-const channelTitles = { log: 'Oyun defteri', public: 'Meydan', vampire: 'Vampir fısıltısı', ghost: 'Hayaletler' };
+const privateDialog = $('private-role');
 const headings = { lobby: 'Bekleme odası', night: 'Gece çöktü', day: 'Şafak söktü', vote: 'Meydan oylaması' };
-const details = {
-  lobby: 'Davet bağlantısını arkadaşlarına gönder. Herkes hazır olduğunda oyun başlasın.',
-  night: 'Gece hamleleri gizli. Şafakla birlikte kasaba ne olduğunu öğrenecek.',
-  day: 'Herkesin hikâyesini dinle. Süre dolunca meydan oylaması açılacak.',
-  vote: 'En çok oyu tek başına alan kişi kasabadan sürülür. Beraberlikte kimse elenmez.',
-};
 const outcomes = { village: 'Köylüler kazandı', vampire: 'Vampirler kazandı', draw: 'Oyun berabere' };
 const byMode = [...document.querySelectorAll('[data-mode]')];
 let mode = 'create';
 let state;
-let feedKey;
-let displayedFeed = [];
+let eventSignature;
 let unsubscribe;
 let live = false;
 let clockOffset = 0;
@@ -56,8 +49,8 @@ function openGuide(kind) {
     ? Object.values(roles).map(({ title, description }) => [title, description])
     : [
         ['Odaya toplan', 'Oda kodunu arkadaşlarına gönder. 4–12 oyuncu hazır olduğunda kurucu oyunu başlatır.'],
-        ['Gece', 'Vampirler oy çokluğuyla tek hedef seçer. Kâhin taraf araştırır. Beş veya daha çok oyuncu varsa Bekçi bir kişiyi korur.'],
-        ['Gündüz', 'Yaşayanlar aynı meydanda konuşur. Tartışma bitince herkes gizli oyunu verir. En çok oyu tek başına alan elenir.'],
+        ['Gece', 'Herkes gizli kartından bir oyuncu seçer. Vampirler hedef belirler, Kâhin taraf araştırır, Bekçi korur. Köylünün seçimi sonucu etkilemez.'],
+        ['Gündüz', 'Tartışmayı yüz yüze yapın. Süre dolunca yaşayan herkes telefonundan gizli oy verir. En çok oyu tek başına alan elenir.'],
         ['Zafer', 'Bütün vampirler elenirse köy kazanır. Vampirler yaşayan köylülerle eşit sayıya ulaşırsa kazanır. 12 turun sonunda oyun berabere bitebilir.'],
       ];
   $('guide-content').replaceChildren(...items.map(([title, description]) => {
@@ -85,6 +78,8 @@ function renderRoster(room, me, people) {
   $('seat-count').textContent = room.phase === 'lobby' ? `${people.length} / 12` : `${people.filter((p) => p.alive).length} yaşayan`;
   $('players').replaceChildren(...people.map((person) => {
     const item = node('li');
+    item.dataset.alive = person.alive;
+    item.dataset.self = person.id === me.id;
     const avatar = node('span', person.name.slice(0, 1).toLocaleUpperCase('tr'), 'avatar');
     avatar.setAttribute('aria-hidden', 'true');
     const copy = node('div');
@@ -94,7 +89,7 @@ function renderRoster(room, me, people) {
     if (room.phase === 'lobby') flags.push(person.ready ? 'Hazır' : 'Bekliyor');
     else {
       if (!person.alive) flags.push('Elendi');
-      if (person.role) flags.push(roles[person.role].title);
+      if (room.phase === 'finished' && person.role) flags.push(roles[person.role].title);
     }
     copy.append(node('span', person.name, 'player-name'),
       node('span', flags.join(' · '), `player-tag ${person.alive ? (room.phase === 'lobby' && person.ready ? 'ready' : '') : 'dead'}`));
@@ -103,111 +98,122 @@ function renderRoster(room, me, people) {
   }));
 }
 
-function renderFeed() {
-  const { room, people, me, feed } = state;
-  const player = people.find((person) => person.id === me.id);
-  const writer = chatChannel(room, player);
-  const tabs = ['log', 'public'];
-  if (writer === 'vampire' || (player.alive && player.role === 'vampire')) tabs.push('vampire');
-  if (!player.alive) tabs.push('ghost');
-  if (!tabs.includes(feedKey)) feedKey = writer ?? 'log';
-  $('square-title').textContent = channelTitles[feedKey] === 'Meydan' ? 'Kasaba meydanı' : channelTitles[feedKey];
-  const focusedTab = document.activeElement?.dataset.channel;
-  $('feed-tabs').replaceChildren(...tabs.map((key) => {
-    const button = node('button', channelTitles[key]);
-    button.dataset.channel = key;
-    button.type = 'button';
-    button.setAttribute('aria-pressed', key === feedKey);
-    return button;
-  }));
-  if (focusedTab) $('feed-tabs').querySelector(`[data-channel="${focusedTab}"]`)?.focus({ preventScroll: true });
-  const list = $('feed');
-  const lines = feed.filter((message) => message.channel === feedKey);
-  const previous = displayedFeed;
-  const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 32;
-  const sameChannel = list.dataset.channel === feedKey;
-  const messagesChanged = !sameChannel || previous.length !== lines.length || previous.some((id, i) => id !== lines[i]?.id);
-  if (messagesChanged) {
-    const renderLine = (message) => {
-      const item = node('li', undefined, message.author ? '' : 'event');
-      if (message.author) item.append(node('strong', message.author));
-      item.append(document.createTextNode(message.body));
-      return item;
-    };
-    if (!lines.length) list.replaceChildren(node('li', 'Burada henüz bir şey yok.'));
-    else if (sameChannel && previous.length && previous.every((id, i) => id === lines[i]?.id)) {
-      list.append(...lines.slice(previous.length).map(renderLine));
-    } else list.replaceChildren(...lines.map(renderLine));
-    list.dataset.channel = feedKey;
-    displayedFeed = lines.map((line) => line.id);
-    if (!sameChannel || atBottom) list.scrollTop = list.scrollHeight;
+function renderEvents(feed) {
+  const ids = feed.map(({ id }) => id).join(',');
+  if (ids === eventSignature) return;
+  eventSignature = ids;
+  const latest = feed.at(-1);
+  $('event-latest').hidden = !latest;
+  $('event-latest').textContent = latest?.body ?? '';
+  $('journal').hidden = feed.length < 2;
+  $('events').replaceChildren(...feed.slice(0, -1).reverse().map(({ body }) => node('li', body)));
+}
+
+function renderControls(container, signature, children) {
+  if (container.dataset.render === signature) return;
+  const focus = document.activeElement;
+  container.dataset.render = signature;
+  container.replaceChildren(...children);
+  if (focus?.id === 'pace') container.querySelector('#pace')?.focus({ preventScroll: true });
+  if (focus?.dataset.action) {
+    const match = [...container.querySelectorAll('button')].find((button) =>
+      button.dataset.action === focus.dataset.action && button.dataset.value === focus.dataset.value);
+    match?.focus({ preventScroll: true });
   }
-  $('chat').hidden = writer !== feedKey;
-  $('chat-closed').hidden = writer === feedKey;
-  $('chat-closed').textContent = writer
-    ? `Yazmak için ${channelTitles[writer]} sekmesine geç.`
-    : 'Meydan gece boyunca sessiz.';
+}
+
+function targetControls(room, me, people, label) {
+  const choices = targets(room, me, people);
+  if (!choices.length) return [];
+  const current = choices.find((person) => person.id === me.target);
+  const status = node('p', current ? `Seçimin · ${current.name}` : label, 'action-label');
+  status.setAttribute('role', 'status');
+  const list = node('div', undefined, 'target-list');
+  const selectable = new Set(choices.map(({ id }) => id));
+  const shown = room.phase === 'night' ? people.filter(({ alive }) => alive) : choices;
+  for (const person of shown) {
+    const button = actionButton(person.name, 'target', person.id);
+    button.disabled = !selectable.has(person.id);
+    button.setAttribute('aria-pressed', person.id === me.target);
+    list.append(button);
+  }
+  if (current && room.phase === 'vote') list.append(actionButton('Seçimi geri al', 'target', '', 'text-button'));
+  return [status, list];
+}
+
+function renderPrivateRole() {
+  if (!privateDialog.open || !state?.me.role) return;
+  const { room, me, people } = state;
+  const content = $('private-content');
+  const role = roles[me.role];
+  const player = people.find((person) => person.id === me.id);
+  const art = node('div', undefined, 'role-art');
+  art.dataset.role = me.role;
+  art.append(node('p', me.role === 'vampire' ? 'Vampir tarafı' : 'Köy tarafı', 'eyebrow'),
+    node('h3', role.title, 'role-name'));
+  const children = [art, node('p', role.description, 'role-description')];
+  if (me.vision) children.push(node('p', me.vision, 'role-note'));
+  if (me.role === 'vampire') {
+    const allies = people.filter((person) => person.id !== me.id && person.alive && person.role === 'vampire');
+    if (allies.length) children.push(node('p', 'Vampirler · ' + allies.map(({ name }) => name).join(', '), 'role-note'));
+  }
+  if (!player.alive) children.push(node('p', 'Elendin. Oyunu izlemeye devam edebilirsin.', 'role-note'));
+  if (room.phase === 'night') children.push(...targetControls(room, me, people, 'Bir oyuncu seç'));
+  renderControls(content, JSON.stringify([room.stage, me, people]), children);
 }
 
 function renderRole(room, me, people) {
-  const content = $('role-content');
-  const focus = document.activeElement;
   const player = people.find((person) => person.id === me.id);
   const isHost = room.host === me.id;
   const nodes = [];
   if (room.phase === 'lobby') {
     const ready = people.filter((person) => person.ready).length;
-    nodes.push(node('p', `${ready} / ${people.length} oyuncu hazır. Başlamak için en az 4 oyuncu gerekir.`));
+    const heading = node('h2', 'Hazırlık');
+    const count = node('span', `${ready}/${people.length} hazır`, 'ready-count');
+    const row = node('div', undefined, 'panel-title');
+    row.append(heading, count);
+    nodes.push(row);
     if (isHost) {
       const pace = node('select');
       pace.id = 'pace';
-      for (const [seconds, label] of [[45,'Hızlı · 45 sn'],[75,'Normal · 75 sn'],[120,'Uzun · 120 sn']]) {
+      for (const [seconds, label] of [[45,'45 sn'],[75,'75 sn'],[120,'120 sn']]) {
         const option = node('option', label);
         option.value = seconds;
         option.selected = room.pace === seconds;
         pace.append(option);
       }
-      const label = node('label', 'Gündüz tartışma süresi');
+      const label = node('label', 'Gündüz süresi');
       label.htmlFor = 'pace';
+      const setting = node('div', undefined, 'pace-setting');
+      setting.append(label, pace);
       const start = actionButton('Oyunu başlat', 'start', '', 'primary');
       start.disabled = people.length < 4 || ready !== people.length;
-      const setting = node('div');
-      setting.append(label, pace);
       nodes.push(setting, start);
+      if (start.disabled) nodes.push(node('p', people.length < 4 ? 'En az 4 oyuncu gerekli.' : 'Herkesin hazır olmasını bekle.', 'panel-hint'));
     } else nodes.push(actionButton(player.ready ? 'Hazır değilim' : 'Hazırım', 'ready', '', 'primary'));
   } else if (room.phase === 'finished') {
-    nodes.push(node('h3', 'Roller açıklandı', 'role-name'));
-    nodes.push(node('p', 'Oyuncu listesinden herkesin rolünü görebilirsin.'));
+    nodes.push(node('h2', 'Roller açıklandı'));
     if (isHost) nodes.push(actionButton('Yeni tur aç', 'reset', '', 'primary'));
   } else {
-    const role = roles[me.role];
-    nodes.push(node('h3', role.title, 'role-name'), node('p', role.description));
-    if (me.vision) nodes.push(node('p', me.vision, 'role-note'));
-    if (!player.alive) nodes.push(node('p', 'Elendin. Oyunu izle veya Hayaletler sekmesinde konuş.', 'role-note'));
-    const choices = targets(room, me, people);
-    if (choices.length) {
-      const current = choices.find((person) => person.id === me.target);
-      nodes.push(node('p', current ? `Seçimin · ${current.name}` : room.phase === 'vote' ? 'Oyun kime?' : role.action, 'role-note'));
-      const list = node('div', undefined, 'target-list');
-      for (const person of choices) {
-        const button = actionButton(person.name, 'target', person.id);
-        button.setAttribute('aria-pressed', person.id === me.target);
-        list.append(button);
-      }
-      if (current) list.append(actionButton('Seçimi geri al', 'target'));
-      nodes.push(list);
+    const open = actionButton(room.phase === 'night' ? 'Gizli kartı aç' : 'Rol kartını aç', 'private', '',
+      room.phase === 'night' ? 'primary' : 'secondary');
+    open.setAttribute('aria-haspopup', 'dialog');
+    if (room.phase === 'night') {
+      nodes.push(node('h2', 'Gece seçimi'), open);
+      nodes.push(node('p', player.alive && me.target ? 'Seçimin alındı.' : 'Herkes telefonundan bir oyuncu seçer.', 'panel-hint'));
+    } else if (room.phase === 'vote') {
+      nodes.push(node('h2', 'Kasabadan kimi süreceksin?'), ...targetControls(room, me, people, 'Oyunu seç'), open);
+    } else {
+      nodes.push(node('h2', 'Tartışma'), node('p', 'Süre bitince gizli oylama açılır.', 'panel-hint'), open);
     }
+    if (!player.alive) nodes.push(node('p', 'Elendin. Oyunu izleyebilirsin.', 'panel-hint'));
   }
-  const signature = JSON.stringify([room.phase, isHost, room.pace, me, people]);
-  if (content.dataset.render === signature) return;
-  content.dataset.render = signature;
-  content.replaceChildren(...nodes);
-  if (focus?.id === 'pace') $('pace')?.focus({ preventScroll: true });
-  if (focus?.dataset.action) {
-    const match = [...content.querySelectorAll('button')].find((button) =>
-      button.dataset.action === focus.dataset.action && button.dataset.value === focus.dataset.value);
-    match?.focus({ preventScroll: true });
-  }
+  renderControls($('role-content'), JSON.stringify([room.phase, isHost, room.pace, me, people]), nodes);
+  renderPrivateRole();
+}
+
+function status() {
+  return $(privateDialog.open ? 'private-status' : 'room-status');
 }
 
 function updateClock() {
@@ -221,15 +227,13 @@ function display(snapshot) {
   const { room, me, people } = snapshot;
   const previous = state?.room;
   const isNewRoom = previous?.code !== room.code;
-  const myPlayer = people.find((person) => person.id === me.id);
-  if (isNewRoom || previous.stage !== room.stage || (myPlayer.alive === false && state.people.find((person) => person.id === me.id).alive)) {
-    feedKey = chatChannel(room, myPlayer) ?? 'log';
-  }
+  if ((isNewRoom || previous.stage !== room.stage) && privateDialog.open) privateDialog.close();
   state = snapshot;
   clockOffset = Date.parse(room.now) - Date.now();
   $('home').hidden = true;
-  $('akis').hidden = true;
   $('room').hidden = false;
+  $('leave').hidden = false;
+  $('guide-open').hidden = true;
   $('room').dataset.phase = room.phase;
   if (previous?.phase !== room.phase) {
     $('phase-track').hidden = room.phase === 'lobby' || room.phase === 'finished';
@@ -238,13 +242,14 @@ function display(snapshot) {
       else step.removeAttribute('aria-current');
     }
   }
-  $('room-label').textContent = `ODA ${room.code}${room.round ? ` · TUR ${room.round}` : ''}`;
+  $('room-code').textContent = room.code;
+  $('room-label').hidden = !room.round;
+  $('room-label').textContent = `${room.round}. tur`;
   $('phase-title').textContent = room.phase === 'finished' ? outcomes[room.winner] : headings[room.phase];
-  $('phase-detail').textContent = room.phase === 'finished' ? 'Oyun sona erdi. Herkesin rolü artık açık.' : details[room.phase];
   $('timer').hidden = !room.deadline;
-  if (snapshot.notice) $('room-status').textContent = snapshot.notice;
+  if (snapshot.notice) status().textContent = snapshot.notice;
   renderRoster(room, me, people);
-  renderFeed();
+  renderEvents(snapshot.feed);
   renderRole(room, me, people);
   updateClock();
   if (isNewRoom) {
@@ -298,12 +303,11 @@ function goHome() {
   unsubscribe = undefined;
   $('room').hidden = true;
   $('home').hidden = false;
-  $('akis').hidden = false;
+  $('leave').hidden = true;
+  $('guide-open').hidden = false;
   $('room-status').textContent = '';
-  $('message').value = '';
-  $('feed').replaceChildren();
-  delete $('feed').dataset.channel;
-  displayedFeed = [];
+  $('journal').open = false;
+  renderEvents([]);
   localStorage.removeItem('kg-room');
   history.replaceState(null, '', urlWithRoom(''));
   setMode('join');
@@ -316,7 +320,7 @@ async function command(action, value = '') {
   if (!state || commandPending) return false;
   commandPending = true;
   const { code, stage } = state.room;
-  $('room-status').textContent = '';
+  status().textContent = '';
   try {
     // Let the older snapshot render first, so an in-flight refresh cannot overwrite a command.
     await runningSync;
@@ -325,7 +329,7 @@ async function command(action, value = '') {
     else if (action === 'leave') goHome();
     return !snapshot.notice;
   } catch (error) {
-    $('room-status').textContent = error.message;
+    status().textContent = error.message;
     return false;
   } finally {
     commandPending = false;
@@ -363,23 +367,31 @@ $('entry-form').addEventListener('submit', async (event) => {
   }
 });
 
-$('role-content').addEventListener('click', (event) => {
+async function handleAction(event) {
   const button = event.target.closest('button[data-action]');
-  if (button) void command(button.dataset.action, button.dataset.value);
+  if (!button) return;
+  if (button.dataset.action === 'private') {
+    $('private-status').textContent = '';
+    privateDialog.showModal();
+    renderPrivateRole();
+    return;
+  }
+  const closeAfterTarget = privateDialog.open && button.dataset.action === 'target' && state?.room.phase === 'night';
+  if (await command(button.dataset.action, button.dataset.value) && closeAfterTarget && privateDialog.open) privateDialog.close();
+}
+
+$('role-content').addEventListener('click', handleAction);
+$('private-content').addEventListener('click', handleAction);
+privateDialog.addEventListener('close', () => {
+  if (privateDialog.open) return;
+  $('private-content').replaceChildren();
+  delete $('private-content').dataset.render;
+  $('private-status').textContent = '';
+  const opener = $('role-content').querySelector('[data-action="private"]');
+  if (opener && document.activeElement === document.body) opener.focus({ preventScroll: true });
 });
 $('role-content').addEventListener('change', (event) => {
   if (event.target.id === 'pace') void command('pace', event.target.value);
-});
-$('feed-tabs').addEventListener('click', (event) => {
-  if (!event.target.dataset.channel) return;
-  feedKey = event.target.dataset.channel;
-  renderFeed();
-});
-$('chat').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const input = $('message');
-  const message = input.value;
-  if (message.trim() && await command('chat', message) && input.value === message) input.value = '';
 });
 $('invite').addEventListener('click', async () => {
   if (!state) return;
@@ -425,5 +437,6 @@ setInterval(() => {
   if (state && Date.now() - lastSync > (live ? 28000 : 3200)) void sync();
 }, 350);
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden && privateDialog.open) privateDialog.close();
   if (!document.hidden) void sync();
 });

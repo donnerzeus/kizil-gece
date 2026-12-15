@@ -30,7 +30,9 @@ export async function play(action, code = '', value = '', stage = null) {
 }
 
 export function watchRoom(code, onChange, onStatus) {
-  const channel = client.channel(`kizil-gece-${code}`)
+  const channel = client.channel(`kizil-gece-${code}`, {
+    config: { postgres_changes_options: { wait: true } },
+  })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'kg_signal', filter: `code=eq.${code}` }, onChange)
     .subscribe(onStatus);
   return () => { void client.removeChannel(channel); };
