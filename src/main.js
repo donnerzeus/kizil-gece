@@ -722,7 +722,8 @@ if (!configured) {
 
 setInterval(() => {
   updateClock();
-  if (state && Date.now() - lastSync > (live ? 28000 : 3200)) void sync();
+  const interval = live ? (state?.room.phase === 'lobby' ? 5000 : 28000) : 3200;
+  if (state && Date.now() - lastSync > interval) void sync();
 }, 350);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && privateDialog.open) privateDialog.close();

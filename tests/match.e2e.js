@@ -206,7 +206,7 @@ try {
 
   // Verify end-of-match recap panel appeared with real night + vote details!
   await host.locator('#recap-panel').waitFor({ state: 'visible' });
-  await waitText(host, '#recap-list', 'Bekçi korudu');
+  await waitText(host, '#recap-list', 'Bekçi kurtardı');
   await waitText(host, '#recap-list', 'kasabadan sürüldü');
   if (process.env.KG_TEST_SCREENSHOTS) {
     await host.evaluate(() => window.scrollTo(0, 0));
