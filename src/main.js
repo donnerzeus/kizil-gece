@@ -81,7 +81,7 @@ function updateSoundButton() {
 
 function openQrModal() {
   if (!state) return;
-  const inviteUrl = urlWithRoom(state.room.code);
+  const inviteUrl = inviteLink(state.room.code);
   const svgMarkup = renderSVG(inviteUrl, { border: 2 });
   const parsed = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
   const svgNode = parsed.documentElement;
@@ -106,6 +106,12 @@ $('sound-toggle').addEventListener('click', () => {
     : 'Faz geçiş sesleri kapatıldı.';
 });
 updateSoundButton();
+
+// donnerzeus.com'da Cloudflare Worker kısa bağlantıyı odaya yönlendirir ve
+// paylaşım önizlemesini odaya göre yazar (worker/davet.js).
+function inviteLink(code) {
+  return location.hostname === 'donnerzeus.com' ? `https://donnerzeus.com/k/${code}` : urlWithRoom(code);
+}
 
 function urlWithRoom(code) {
   const url = new URL(location.href);
@@ -678,7 +684,7 @@ $('role-content').addEventListener('change', (event) => {
 async function copyInvite() {
   if (!state) return;
   try {
-    await navigator.clipboard.writeText(urlWithRoom(state.room.code));
+    await navigator.clipboard.writeText(inviteLink(state.room.code));
     $('room-status').textContent = 'Davet bağlantısı kopyalandı.';
   } catch {
     $('room-status').textContent = `Oda kodu · ${state.room.code}`;
